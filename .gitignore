@@ -22,6 +22,9 @@ laeyerz.egg-info/
 /laeyerz/nodes/llm/__pycache__/PromptNode.cpython-312.pyc   
 /laeyerz/quickstart/QuickStart_view.json
 /laeyerz/agent/ToolReasoningFlow.py
+/laeyerz/observe/__pycache__/
+/laeyerz/observe/llm_tracer.py
+/laeyerz/observe/task_tracer.py
 
 datasets
 testcases

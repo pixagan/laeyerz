@@ -18,6 +18,7 @@ in the Laeyerz framework.
 """
 import uuid
 import json
+import time
 
 from laeyerz.flow.Node import Node  
 from laeyerz.flow.AppState import AppState, GraphState
@@ -386,6 +387,121 @@ class Flow:
 
         #print("Input Data : ", input_data)
 
+        start_time = time.time()
+
+        steps = Steps()
+
+        self.inputs = input_data
+        for key, value in input_data.items():
+            self.graph_state.update_state('INPUTS', key, value)
+        #print("Graph State : ", self.graph_state.state)
+         
+
+        #get first edge from START
+        curr_edge = self.edges[self.start_edge]
+        
+        nSteps = 0
+
+        print("------------------------------------------------")
+        print("-------------- Starting Flow : ", self.name)
+        print("------------------------------------------------")
+
+        while curr_edge is not None:
+
+            next_node, next_action = curr_edge.next_node()
+
+            if(next_action == "END"):
+                break
+
+            print("------------------------------------------------")
+            print("Running Node : ", next_node, next_action)
+            print("------------------------------------------------")
+            
+            curr_node = self.nodes[next_node]
+
+            inputd = {}
+
+            for it, cinput in enumerate(curr_node.actions[next_action].inputs):
+
+                #print("Cinput : ", cinput)
+
+                if(cinput['inputType'] == "source"):
+
+                    if(cinput['final_source']['node'] == "INPUTS"):
+                        inputd[cinput['name']] = self.graph_state.get_values('INPUTS', cinput['final_source']['socket'])
+                    
+                    elif(cinput['final_source']['node'] == "GLOBAL"):
+                        inputd[cinput['name']] = self.graph_state.get_values("GLOBAL", cinput['final_source']['socket'])
+                    else:
+                        inputd[cinput['name']] = self.graph_state.get_values(cinput['final_source']['node']+"|"+cinput['final_source']['action'], cinput['final_source']['socket'])
+
+
+                elif(cinput['inputType'] == "value"):
+                    inputd[cinput['name']] = cinput['value']
+
+                
+            #run the action
+            outputs = curr_node.actions[next_action].function(**inputd)
+
+
+            #pack the graph state with the outputs
+            #print("Outputs : ", outputs)
+            for key, value in outputs.items():
+                self.graph_state.update_state(next_node+"|"+next_action, key, value)
+
+
+
+            #get next edge
+            next_edge = self.node_path[next_node+"|"+next_action]
+            
+            #next_edge = curr_node.targets[0]
+            curr_edge = self.edges[next_edge]
+
+            steps.add_step({
+                "step": nSteps,
+                "type":"node",
+                "name":next_node+"|"+next_action,
+                "inputs":inputd,
+                "outputs":outputs
+            })
+
+
+            nSteps = nSteps + 1
+
+
+
+        run_outputs = {}
+
+        try:
+            for output_label in self.flow_outputs:
+                run_outputs[output_label['node']+"|"+output_label['action']+"|"+output_label['socket']] = self.graph_state.get_values(output_label['node']+"|"+output_label['action'], output_label['socket'])
+        except Exception as e:
+            print("Error getting outputs : ", e)
+            run_outputs = {}
+
+
+        end_time = time.time()
+        duration = end_time - start_time
+        print("Flow Duration : ", duration)
+
+        run_params = {
+            "start_time": start_time,
+            "end_time": end_time,
+            "duration": duration,
+        }
+
+        return {
+            "outputs": run_outputs,
+            "steps": steps.get_steps(),
+            "params": run_params
+        }
+
+
+
+    async def run_async(self, input_data):
+
+        #print("Input Data : ", input_data)
+
         steps = Steps()
 
         self.inputs = input_data
@@ -480,6 +596,10 @@ class Flow:
             "outputs": run_outputs,
             "steps": steps.get_steps()
         }
+
+
+
+
 
 
     def to_dict(self):

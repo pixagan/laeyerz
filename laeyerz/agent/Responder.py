@@ -31,7 +31,9 @@ class Responder(Node):
     def setup(self):
         self.llm_instructions = """Given the task, the state of the task completion and the steps taken to complete the task,
         you now need to create the response to be returned to the user. The response should have three parts,
-        1) The Agent's response using the  Reasoner's Final response and any relevant state parameters. Look for Response section in the task instructions. If not explicitly specified, look through the instructions and the task for any relevant requests on what the agent's output should be.
+        1) The Agent's response using the  Reasoner's Final response and any relevant state parameters. Use any information available in the Agent instructions that has been provided below about what outputs are required and/or any oytput formatting and ensure the response part of your output is formatted accordingly so the user can extract it and use it accordingly. 
+        If no output formatting is explicitly specified, look through the instructions and the task for any relevant requests on what the agent's output should be.
+        The repsonse parameter of your output can be a String, a valid json, code, markdown or whatever format the user has requested.
         Format the response accordingly.
         
         2) the parameters specifically requested by the user, if any, which you need to extract from the state, this is the response to the user

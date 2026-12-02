@@ -14,6 +14,7 @@
 
 from datetime import datetime
 import json
+import time
 
 from laeyerz.flow.Node import Node
 from laeyerz.utils.KeyManager import KeyManager
@@ -96,22 +97,27 @@ class Agent(Node):
         print("Finalize Agent")
 
 
-    def run_agent(self, task, write_to_file=False):
+    def run_agent(self, task, write_to_file=False, verbose=True):
         print(f"Running agent {self.name} with task {task}")
 
 
         #todos = []
 
+        start_time = time.time()
+
         state   = AgentState('AgentState', config={})
 
         tool_descriptions = self.tool_palette.get_tool_descriptions()
 
-        print("----------------------------------Tools Provided ------------------------------")
+
         tool_list = self.tool_palette.tool_list
-        for tool in tool_list:
-            print(tool["name"])
-        print("-------------------------------------------------------------------")
-        
+
+        if(verbose):
+            print("----------------------------------Tools Provided ------------------------------")
+            for tool in tool_list:
+                print(tool["name"])
+            print("-------------------------------------------------------------------")
+            
 
 
         #plan = self.planner.plan_task(self.agent_instructions, tool_descriptions)
@@ -182,12 +188,15 @@ class Agent(Node):
                 }
             })
 
-            print("\n")
-            print("----------------------------------Reasoning " + str(nSteps) + " ------------------------------")
-            print(response["content"])
-            print("Tool Calls : ", response['tool_calls'])
-            print("----------------------------------Reasoning ------------------------------")
-            print("\n")
+
+            if(verbose):
+
+                print("\n")
+                print("----------------------------------Reasoning " + str(nSteps) + " ------------------------------")
+                print(response["content"])
+                print("Tool Calls : ", response['tool_calls'])
+                print("----------------------------------Reasoning ------------------------------")
+                print("\n")
 
             nReasonerSteps += 1
             nSteps += 1
@@ -202,8 +211,12 @@ class Agent(Node):
                 }
                 completion_status["status"] = "stopped"
                 completion_status["stopping_criterion"] = "max_steps"
-                print("----------------------------------Max Steps Reached ------------------------------")
-                print("Max steps reached, stopping agent.")
+                
+                if(verbose):
+                    print("----------------------------------Max Steps Reached ------------------------------")
+                    print("Max steps reached, stopping agent.")
+                    print("----------------------------------Max Steps Reached ------------------------------")
+                    print("\n")
                 break
 
             #----- Tool Runs ---------------------
@@ -229,11 +242,13 @@ class Agent(Node):
                         }
                     })
 
-                    print("\n")
-                    print("----------------------------------Tool Response " + str(nSteps) + " ------------------------------")
-                    print(tool_output)
-                    print("----------------------------------Tool Response ------------------------------")
-                    print("\n")
+
+                    if(verbose):
+                        print("\n")
+                        print("----------------------------------Tool Response " + str(nSteps) + " ------------------------------")
+                        print(tool_output)
+                        print("----------------------------------Tool Response ------------------------------")
+                        print("\n")
 
 
                     nToolSteps += 1
@@ -256,16 +271,18 @@ class Agent(Node):
 
 
 
-
-        print("\n")
-        print("----------------------------------Agent Response ------------------------------")
-        print(agent_output)
-        print("----------------------------------Agent Response ------------------------------")
-        print("\n")
+        
+        if(verbose):
+            print("\n")
+            print("----------------------------------Agent Response ------------------------------")
+            print(agent_output)
+            print("----------------------------------Agent Response ------------------------------")
+            print("\n")
 
         steps = state.get_steps()
 
         user_response, task_keypoints, requested_parameters, responder_usage = self.responder.respond(task,  self.agent_instructions, agent_output, steps, completion_status)
+
 
         # total_usage.append({
         #     "step": nSteps,
@@ -285,11 +302,21 @@ class Agent(Node):
             "usage": total_usage
         }
 
+        end_time = time.time()
+        duration = end_time - start_time
+        print("Flow Duration : ", duration)
+
+        run_params = {
+            "start_time": start_time,
+            "end_time": end_time,
+            "duration": duration,
+        }
+
        
         if write_to_file:
             self.export_run(task, steps, {}, agent_output)
 
-        return {"outputs": user_response, "steps": steps, "usage": total_usage, "task_keypoints": task_keypoints}
+        return {"outputs": user_response, "steps": steps, "usage": total_usage, "task_keypoints": task_keypoints, "requested_parameters": requested_parameters, "params": run_params}
 
 
 
@@ -301,6 +328,14 @@ class Agent(Node):
 
         curr_date = datetime.now().strftime("%Y%m%d_%H%M%S")
         file_name = f"{self.name}_{curr_date}.json"
+
+        print("Task : ", task)
+        print("Steps : ", steps)
+        print("Context : ", context)
+        print("Agent Output : ", agent_output["output"])
+        print("Requested Parameters : ", agent_output["requested_parameters"])
+        print("Task Keypoints : ", agent_output["task_keypoints"])
+        
 
         with open(file_name, "w") as f:
             json.dump({
