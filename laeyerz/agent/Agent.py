@@ -88,7 +88,7 @@ class Agent(Node):
 
 
     def add_tool(self, tool):
-        print("Adding tool: ", tool["name"])
+        #print("Adding tool: ", tool["name"])
 
         self.tool_palette.add_tool(tool)
 
@@ -97,8 +97,8 @@ class Agent(Node):
         print("Finalize Agent")
 
 
-    def run_agent(self, task, write_to_file=False, verbose=True):
-        print(f"Running agent {self.name} with task {task}")
+    def run_agent(self, task, write_to_file=False, verbose=False):
+        #print(f"Running agent {self.name} with task {task}")
 
 
         #todos = []
@@ -304,7 +304,7 @@ class Agent(Node):
 
         end_time = time.time()
         duration = end_time - start_time
-        print("Flow Duration : ", duration)
+        #print("Flow Duration : ", duration)
 
         run_params = {
             "start_time": start_time,

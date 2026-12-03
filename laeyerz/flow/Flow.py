@@ -136,7 +136,7 @@ class Flow:
                             "action":source_split[1],
                             "socket":source_split[2]
                         }
-                    print("Adding Action ", key)
+                    #print("Adding Action ", key)
                     node.actions[key].inputs[iI]['final_source'] = source
                     node.actions[key].inputs[iI]['inputType'] = "source"
         
@@ -150,7 +150,7 @@ class Flow:
 
 
     def add_data_source(self, data_socket_name, data_source_type):
-        print("Adding Data Source:")
+        #print("Adding Data Source:")
 
         #get selected node
         data_socket_split = data_socket_name.split("|")
@@ -349,7 +349,7 @@ class Flow:
             if(str(edge.id) == str(edge_id)):
                 print("Removing edge : ", edge.id, edge.label)
 
-                print(edge.to_dict())
+                #print(edge.to_dict())
 
                 #remove connection from nodes
                 if(edge.source != "START" and edge.target != "END"):
@@ -383,7 +383,7 @@ class Flow:
 
 
 
-    def run(self, input_data):
+    def run(self, input_data, verbose=False):
 
         #print("Input Data : ", input_data)
 
@@ -402,9 +402,11 @@ class Flow:
         
         nSteps = 0
 
-        print("------------------------------------------------")
-        print("-------------- Starting Flow : ", self.name)
-        print("------------------------------------------------")
+        if(verbose):
+
+            print("------------------------------------------------")
+            print("-------------- Starting Flow : ", self.name)
+            print("------------------------------------------------")
 
         while curr_edge is not None:
 
@@ -413,9 +415,10 @@ class Flow:
             if(next_action == "END"):
                 break
 
-            print("------------------------------------------------")
-            print("Running Node : ", next_node, next_action)
-            print("------------------------------------------------")
+            if(verbose):
+                print("------------------------------------------------")
+                print("Running Node : ", next_node, next_action)
+                print("------------------------------------------------")
             
             curr_node = self.nodes[next_node]
 
@@ -482,7 +485,7 @@ class Flow:
 
         end_time = time.time()
         duration = end_time - start_time
-        print("Flow Duration : ", duration)
+        #print("Flow Duration : ", duration)
 
         run_params = {
             "start_time": start_time,

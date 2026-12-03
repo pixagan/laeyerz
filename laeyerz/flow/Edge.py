@@ -32,7 +32,7 @@ class EdgeCondition:
 class Edge:
     #def __init__(self, source, target, label, condition=None):
     def __init__(self, source_node, source_action, target_node, target_action,  label, isConditional=False, condition=None):
-        print("Creating Edge : ", source_node, source_action, target_node, target_action, label, isConditional, condition)
+        #print("Creating Edge : ", source_node, source_action, target_node, target_action, label, isConditional, condition)
         
         self.id = str(uuid.uuid4())
        # self.source = source

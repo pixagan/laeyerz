@@ -55,18 +55,18 @@ class TowerConnector(Node):
 
         timeout = 10
 
-        print("Sending Trace to Tower: ", body)
+        #print("Sending Trace to Tower: ", body)
 
         response = self.api.call( method="POST", url=url, headers=headers, params={} , body=body, timeout=timeout)
 
-        print("Tower Response: ", response)
+        #print("Tower Response: ", response)
         return response
 
 
 
     def trace_flow(self, name, model, inputs, outputs, steps, flow_params, flow_state, usage={}):
 
-        print("Sending Task Trace")
+        #print("Sending Task Trace")
 
         method = "POST"
         url = self.tower_url + "/api/tasks" #+ str(self.project_id)
@@ -89,16 +89,16 @@ class TowerConnector(Node):
 
       
 
-        print("Body : ", body.keys())
-        print("--------------------------------")
-        print("\n")
+        #print("Body : ", body.keys())
+        #print("--------------------------------")
+        #print("\n")
 
 
         timeout = 10
 
         response = self.api.call( method="POST", url=url, headers=headers, params={} , body=body, timeout=timeout)
 
-        print("Response", response)
+        #print("Response", response)
         return inputs
 
 

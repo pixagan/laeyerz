@@ -66,7 +66,7 @@ class Planner(Node):
 
         plan = response["message"].content
 
-        print("Plan: ", plan)
+        #print("Plan: ", plan)
 
         plan = json.loads(plan)
         

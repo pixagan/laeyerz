@@ -176,7 +176,8 @@ class Node:
 
 
     def setup(self):
-        print(f"Setting up node {self.name}")
+        pass
+        #print(f"Setting up node {self.name}")
 
     def unpack_inputs(self):
         for key, value in self.inputs.items():
@@ -221,7 +222,7 @@ class Node:
                 self.parameters     = newAction.parameters
                 self.outputs        = newAction.outputs
 
-            print("Adding Action : ", action_name)
+            #print("Adding Action : ", action_name)
                 
 
         else:
@@ -230,8 +231,8 @@ class Node:
 
     def set_action(self, action_name:str):
         self.current_action = action_name
-        print("Action Name : ", action_name)
-        print("Action Map : ", self.action_map)
+        #print("Action Name : ", action_name)
+        #print("Action Map : ", self.action_map)
         selected_action = self.action_map.get(action_name)
 
         #selected_action     
@@ -276,17 +277,17 @@ class Node:
         #unpack inputs
         #node_inputs = {}
 
-        print("Inputs : ", self.inputs)
-        print("Current Action : ", self.current_action)
+        #print("Inputs : ", self.inputs)
+        #print("Current Action : ", self.current_action)
 
 
-        print(f"Node inputs: {node_inputs}")
+        #print(f"Node inputs: {node_inputs}")
 
        
 
         result = self.actions[action_name].function(**node_inputs)
 
-        print("Result : ", result)
+        #print("Result : ", result)
 
 
       

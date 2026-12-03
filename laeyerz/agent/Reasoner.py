@@ -19,7 +19,7 @@ class Reasoner(Node):
     def __init__(self, name, config):
         super().__init__(name, {})
 
-        print("Reasoner config: ", config)
+        #print("Reasoner config: ", config)
 
         self.name = name
         
