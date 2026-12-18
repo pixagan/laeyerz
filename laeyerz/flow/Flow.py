@@ -390,10 +390,16 @@ class Flow:
         start_time = time.time()
 
         steps = Steps()
+        graph_state = GraphState()
 
-        self.inputs = input_data
+        # initialize graph state - for all nodes
+        for nodename, cnode in self.nodes.items():
+            for key, value in cnode.actions.items():
+                graph_state.add_section(cnode.name+"|"+key)
+
+        inputs = input_data
         for key, value in input_data.items():
-            self.graph_state.update_state('INPUTS', key, value)
+            graph_state.update_state('INPUTS', key, value)
         #print("Graph State : ", self.graph_state.state)
          
 
@@ -431,12 +437,12 @@ class Flow:
                 if(cinput['inputType'] == "source"):
 
                     if(cinput['final_source']['node'] == "INPUTS"):
-                        inputd[cinput['name']] = self.graph_state.get_values('INPUTS', cinput['final_source']['socket'])
+                        inputd[cinput['name']] = graph_state.get_values('INPUTS', cinput['final_source']['socket'])
                     
                     elif(cinput['final_source']['node'] == "GLOBAL"):
-                        inputd[cinput['name']] = self.graph_state.get_values("GLOBAL", cinput['final_source']['socket'])
+                        inputd[cinput['name']] = graph_state.get_values("GLOBAL", cinput['final_source']['socket'])
                     else:
-                        inputd[cinput['name']] = self.graph_state.get_values(cinput['final_source']['node']+"|"+cinput['final_source']['action'], cinput['final_source']['socket'])
+                        inputd[cinput['name']] = graph_state.get_values(cinput['final_source']['node']+"|"+cinput['final_source']['action'], cinput['final_source']['socket'])
 
 
                 elif(cinput['inputType'] == "value"):
@@ -450,7 +456,7 @@ class Flow:
             #pack the graph state with the outputs
             #print("Outputs : ", outputs)
             for key, value in outputs.items():
-                self.graph_state.update_state(next_node+"|"+next_action, key, value)
+                graph_state.update_state(next_node+"|"+next_action, key, value)
 
 
 
@@ -477,7 +483,7 @@ class Flow:
 
         try:
             for output_label in self.flow_outputs:
-                run_outputs[output_label['node']+"|"+output_label['action']+"|"+output_label['socket']] = self.graph_state.get_values(output_label['node']+"|"+output_label['action'], output_label['socket'])
+                run_outputs[output_label['node']+"|"+output_label['action']+"|"+output_label['socket']] = graph_state.get_values(output_label['node']+"|"+output_label['action'], output_label['socket'])
         except Exception as e:
             print("Error getting outputs : ", e)
             run_outputs = {}
@@ -496,7 +502,8 @@ class Flow:
         return {
             "outputs": run_outputs,
             "steps": steps.get_steps(),
-            "params": run_params
+            "params": run_params,
+            "graph_state": graph_state.get_state()
         }
 
 

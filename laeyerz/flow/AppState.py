@@ -39,6 +39,10 @@ class GraphState:
         return self.state[section][key]
 
 
+    def get_state(self):
+        return self.state
+
+
 
 class AppState:
 
